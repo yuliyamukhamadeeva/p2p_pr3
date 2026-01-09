@@ -1,0 +1,80 @@
+#include <fstream>
+#include <iostream>
+#include <string>
+
+// Структура для хранения настроек из ini
+struct Config {
+    std::string tcp_host = "0.0.0.0";
+    int tcp_port = 0;
+    int udp_port = 50000;
+    std::string node_name = "node";
+
+    // Убираем пробелы в начале и в конце строки
+    static std::string trim(const std::string& s) {
+        size_t a = s.find_first_not_of(" \t\r\n");
+        if (a == std::string::npos) return "";
+        size_t b = s.find_last_not_of(" \t\r\n");
+        return s.substr(a, b - a + 1);
+    }
+
+    // Чтение файла формата key=value
+    bool load_ini(const std::string& path) {
+        std::ifstream in(path);
+        if (!in) return false;
+
+        std::string line;
+        while (std::getline(in, line)) {
+            line = trim(line);
+
+            // пропускаем пустые строки и комментарии
+            if (line.empty() || line[0] == '#') continue;
+
+            auto pos = line.find('=');
+            if (pos == std::string::npos) continue;
+
+            std::string key = trim(line.substr(0, pos));
+            std::string val = trim(line.substr(pos + 1));
+
+            if (key == "tcp_host") tcp_host = val;
+            else if (key == "tcp_port") tcp_port = std::stoi(val);
+            else if (key == "udp_port") udp_port = std::stoi(val);
+            else if (key == "node_name") node_name = val;
+        }
+        return true;
+    }
+};
+
+int main(int argc, char** argv) {
+    // 1) Определяем путь к конфигу
+    std::string cfg_path = "config_node1.ini";
+    if (argc >= 2) cfg_path = argv[1];
+
+    // 2) Читаем конфиг
+    Config cfg;
+    bool ok = cfg.load_ini(cfg_path);
+
+    // 3) Выводим результат
+    std::cout << "PR3 P2P messenger (step: read config)\n";
+    std::cout << "Config file: " << cfg_path << "\n";
+    std::cout << "Config loaded: " << (ok ? "YES" : "NO") << "\n\n";
+
+    std::cout << "node_name = " << cfg.node_name << "\n";
+    std::cout << "tcp_host  = " << cfg.tcp_host << "\n";
+    std::cout << "tcp_port  = " << cfg.tcp_port << "\n";
+    std::cout << "udp_port  = " << cfg.udp_port << "\n";
+
+    return 0;
+}
+#include <iostream>
+
+int main(int argc, char** argv) {
+    std::cout << "PR3 P2P messenger (C++ CLI)\n";
+    std::cout << "argc=" << argc << "\n";
+    if (argc >= 2) {
+        std::cout << "Config path: " << argv[1] << "\n";
+    } else {
+        std::cout << "Config path: (not provided)\n";
+    }
+    return 0;
+}
+
